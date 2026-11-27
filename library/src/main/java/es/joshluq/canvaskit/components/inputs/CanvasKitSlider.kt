@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -77,6 +78,17 @@ fun CanvasKitSlider(
         disabledInactiveTickColor = colors.textSecondary.copy(alpha = 0.20f)
     )
 
+    val sliderState = remember(valueRange, steps) {
+        SliderState(
+            value = value,
+            steps = steps,
+            trackRange = valueRange
+        )
+    }
+    if (sliderState.value != value) {
+        sliderState.value = value
+    }
+
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
@@ -87,12 +99,10 @@ fun CanvasKitSlider(
         }
 
         Slider(
-            value = value,
+            state = sliderState,
             onValueChange = onValueChange,
             modifier = Modifier.weight(1f),
             enabled = enabled,
-            valueRange = valueRange,
-            steps = steps,
             interactionSource = interactionSource,
             colors = sliderColors,
             thumb = {
@@ -106,9 +116,9 @@ fun CanvasKitSlider(
                     }
                 )
             },
-            track = { sliderState ->
+            track = { state ->
                 SliderDefaults.Track(
-                    sliderState = sliderState,
+                    sliderState = state,
                     colors = sliderColors,
                     enabled = enabled,
                     modifier = Modifier.height(10.dp),
