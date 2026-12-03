@@ -17,8 +17,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,7 +39,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import es.joshluq.canvaskit.foundations.theme.CanvasKitTheme
 
@@ -55,8 +59,7 @@ enum class CanvasKitTextFieldVariant {
  * - **Units:** Use [prefix] or [suffix] for units (e.g. "Km", "€"). This ensures correct alignment and consistent styling compared to using manual icons for text.
  * - **Read-Only:** Use [readOnly] for detail screens where the value must be displayed but not edited, preventing keyboard pop-ups while maintaining visual brand identity.
  *
- * @param value Input text.
- * @param onValueChange Callback to fire when input text changes.
+ * @param state [TextFieldState] holding the text and selection state of the field.
  * @param label Floating descriptor text inside/above input box.
  * @param modifier Root layout modifier.
  * @param variant Visual style variant (Filled, Outlined).
@@ -66,17 +69,17 @@ enum class CanvasKitTextFieldVariant {
  * @param errorText Error message displayed below when isError is true.
  * @param leadingIcon Start alignment icon slot.
  * @param trailingIcon End alignment action/icon slot.
- * @param visualTransformation Visual text filter (e.g. password masking).
+ * @param inputTransformation Optional transformation applied to user input before updating [state].
+ * @param outputTransformation Optional visual text transformation (e.g. password masking, formatting).
  * @param keyboardOptions Soft keyboard layout configuration.
- * @param keyboardActions Action callbacks from keyboard.
+ * @param onKeyboardAction Action callback from keyboard IME actions.
  * @param singleLine Forces the field into a single line.
  * @param maxLines Maximum height constraints in lines.
  * @param interactionSource Interaction tracking source.
  */
 @Composable
 fun CanvasKitTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     modifier: Modifier = Modifier,
     label: String? = null,
     placeholder: String? = null,
@@ -90,9 +93,10 @@ fun CanvasKitTextField(
     trailingIcon: (@Composable () -> Unit)? = null,
     prefix: String? = null,
     suffix: String? = null,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    inputTransformation: InputTransformation? = null,
+    outputTransformation: OutputTransformation? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
     singleLine: Boolean = true,
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
@@ -145,8 +149,7 @@ fun CanvasKitTextField(
             )
         }
         BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
+            state = state,
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(focusRequester)
@@ -156,14 +159,18 @@ fun CanvasKitTextField(
             textStyle = typography.bodyMedium.copy(
                 color = if (enabled) colors.textPrimary else colors.textSecondary
             ),
-            singleLine = singleLine,
-            maxLines = maxLines,
-            visualTransformation = visualTransformation,
+            lineLimits = if (singleLine) {
+                TextFieldLineLimits.SingleLine
+            } else {
+                TextFieldLineLimits.MultiLine(maxHeightInLines = maxLines)
+            },
+            inputTransformation = inputTransformation,
+            outputTransformation = outputTransformation,
             keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
+            onKeyboardAction = onKeyboardAction,
             interactionSource = interactionSource,
             cursorBrush = SolidColor(colors.brandAccent),
-            decorationBox = { innerTextField ->
+            decorator = TextFieldDecorator { innerTextField ->
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -206,7 +213,7 @@ fun CanvasKitTextField(
                             contentAlignment = Alignment.CenterStart
                         ) {
                             // Static Placeholder
-                            if (value.isEmpty() && !placeholder.isNullOrEmpty()) {
+                            if (state.text.isEmpty() && !placeholder.isNullOrEmpty()) {
                                 Text(
                                     text = placeholder,
                                     color = colors.textSecondary,

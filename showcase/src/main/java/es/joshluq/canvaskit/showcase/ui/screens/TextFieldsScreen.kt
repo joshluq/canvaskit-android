@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -25,8 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import es.joshluq.canvaskit.components.buttons.CanvasKitIconButton
 import es.joshluq.canvaskit.components.inputs.CanvasKitTextField
 import es.joshluq.canvaskit.components.inputs.CanvasKitTextFieldVariant
@@ -41,8 +41,9 @@ fun TextFieldsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var outlinedText by remember { mutableStateOf("") }
-    var passwordText by remember { mutableStateOf("") }
+    val outlinedTextState = rememberTextFieldState()
+    val passwordTextState = rememberTextFieldState()
+    val errorTextState = rememberTextFieldState(initialText = "invalid-email")
     var passwordVisible by remember { mutableStateOf(false) }
 
     val colors = CanvasKitTheme.colors
@@ -111,8 +112,7 @@ fun TextFieldsScreen(
                 description = "Our signature outlined input for maximum clarity."
             ) {
                 CanvasKitTextField(
-                    value = outlinedText,
-                    onValueChange = { outlinedText = it },
+                    state = outlinedTextState,
                     label = "Full Name",
                     helperText = "Enter your legal name as it appears on ID.",
                     modifier = Modifier.fillMaxWidth()
@@ -124,11 +124,21 @@ fun TextFieldsScreen(
                 title = "Secure Input",
                 description = "Tactile password toggling with semantic iconography."
             ) {
+                val passwordOutputTransformation = remember(passwordVisible) {
+                    if (passwordVisible) {
+                        null
+                    } else {
+                        OutputTransformation {
+                            for (i in 0 until length) {
+                                replace(i, i + 1, "\u2022")
+                            }
+                        }
+                    }
+                }
                 CanvasKitTextField(
-                    value = passwordText,
-                    onValueChange = { passwordText = it },
+                    state = passwordTextState,
                     label = "Secure Password",
-                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    outputTransformation = passwordOutputTransformation,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
                         CanvasKitIconButton(
@@ -151,8 +161,7 @@ fun TextFieldsScreen(
                 description = "Immediate semantic feedback for erroneous inputs."
             ) {
                 CanvasKitTextField(
-                    value = "invalid-email",
-                    onValueChange = { },
+                    state = errorTextState,
                     label = "Email Address",
                     isError = true,
                     errorText = "Please enter a valid artisanal email address.",

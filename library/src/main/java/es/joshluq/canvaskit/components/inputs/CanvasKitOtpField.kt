@@ -15,8 +15,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,8 +56,7 @@ import es.joshluq.canvaskit.foundations.theme.CanvasKitTheme
  * - **Masked Mode:** Supports secret PIN entry with animated dot masks.
  * - **A11y Compliant:** 48dp+ cell targets and unified screen reader semantics.
  *
- * @param value Current string value of the OTP/PIN.
- * @param onValueChange Callback invoked when the code changes. Only receives digits up to [otpLength].
+ * @param state [TextFieldState] holding the OTP/PIN code. Input is automatically filtered to digits up to [otpLength].
  * @param modifier Root layout modifier.
  * @param otpLength Number of code cells (typically 4 or 6). Defaults to 6.
  * @param isMasked When true, obscures the digits with secure dots.
@@ -64,8 +68,7 @@ import es.joshluq.canvaskit.foundations.theme.CanvasKitTheme
  */
 @Composable
 fun CanvasKitOtpField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     modifier: Modifier = Modifier,
     otpLength: Int = 6,
     isMasked: Boolean = false,
@@ -94,44 +97,58 @@ fun CanvasKitOtpField(
         }
     }
 
-    BasicTextField(
-        value = value,
-        onValueChange = { input ->
-            // Only accept digits up to otpLength
-            val filtered = input.filter { it.isDigit() }.take(otpLength)
-            if (filtered != value) {
+    var previousText by remember { mutableStateOf(state.text.toString()) }
+    LaunchedEffect(state, otpLength) {
+        snapshotFlow { state.text.toString() }.collect { current ->
+            if (current != previousText) {
                 haptics.click()
+                if (current.length == otpLength && previousText.length != otpLength) {
+                    haptics.success()
+                    onComplete?.invoke(current)
+                }
+                previousText = current
             }
-            onValueChange(filtered)
-            if (filtered.length == otpLength && value.length != otpLength) {
-                haptics.success()
-                onComplete?.invoke(filtered)
+        }
+    }
+
+    val otpInputTransformation = remember(otpLength) {
+        InputTransformation {
+            val filtered = asCharSequence().filter { it.isDigit() }.take(otpLength)
+            if (filtered.length != length || !asCharSequence().contentEquals(filtered)) {
+                replace(0, length, filtered)
             }
-        },
+        }
+    }
+
+    val currentCode = state.text.toString()
+
+    BasicTextField(
+        state = state,
         enabled = enabled,
+        lineLimits = TextFieldLineLimits.SingleLine,
+        inputTransformation = otpInputTransformation,
         keyboardOptions = KeyboardOptions(
             keyboardType = if (isMasked) KeyboardType.NumberPassword else KeyboardType.Number
         ),
-        keyboardActions = KeyboardActions(
-            onDone = {
-                if (value.length == otpLength) {
-                    haptics.success()
-                    onComplete?.invoke(value)
-                }
+        onKeyboardAction = KeyboardActionHandler {
+            val code = state.text.toString()
+            if (code.length == otpLength) {
+                haptics.success()
+                onComplete?.invoke(code)
             }
-        ),
+        },
         cursorBrush = SolidColor(Color.Transparent), // Hide native cursor; cells visually indicate focus
         modifier = modifier
             .onFocusChanged { isFocused = it.isFocused }
             .graphicsLayer { alpha = contentAlpha },
-        decorationBox = {
+        decorator = TextFieldDecorator {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 for (index in 0 until otpLength) {
-                    val char = value.getOrNull(index)
-                    val isCellActive = isFocused && (index == value.length || (index == otpLength - 1 && value.length == otpLength))
+                    val char = currentCode.getOrNull(index)
+                    val isCellActive = isFocused && (index == currentCode.length || (index == otpLength - 1 && currentCode.length == otpLength))
                     val hasChar = char != null
 
                     // Animated cell border color

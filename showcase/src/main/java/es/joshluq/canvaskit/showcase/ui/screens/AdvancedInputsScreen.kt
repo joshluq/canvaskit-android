@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -46,11 +47,11 @@ fun AdvancedInputsScreen(
     val typography = CanvasKitTheme.typography
 
     // Interactive states
-    var otpSms by remember { mutableStateOf("123") }
-    var otpPin by remember { mutableStateOf("45") }
+    val otpSmsState = rememberTextFieldState(initialText = "123")
+    val otpPinState = rememberTextFieldState(initialText = "45")
     var otpError by remember { mutableStateOf(false) }
 
-    var searchQuery by remember { mutableStateOf("") }
+    val searchQueryState = rememberTextFieldState()
     var isSearchLoading by remember { mutableStateOf(false) }
 
     Column(
@@ -105,8 +106,7 @@ fun AdvancedInputsScreen(
                         color = colors.textSecondary
                     )
                     CanvasKitSearchField(
-                        query = searchQuery,
-                        onQueryChange = { searchQuery = it },
+                        state = searchQueryState,
                         placeholder = "Search transactions, users...",
                         isLoading = isSearchLoading
                     )
@@ -143,13 +143,12 @@ fun AdvancedInputsScreen(
                         color = colors.textSecondary
                     )
                     CanvasKitOtpField(
-                        value = otpSms,
-                        onValueChange = { otpSms = it },
+                        state = otpSmsState,
                         otpLength = 6
                     )
 
                     Text(
-                        text = "Entered value: \"$otpSms\" (${otpSms.length}/6)",
+                        text = "Entered value: \"${otpSmsState.text}\" (${otpSmsState.text.length}/6)",
                         style = typography.labelSmall,
                         color = colors.brandAccent
                     )
@@ -174,8 +173,7 @@ fun AdvancedInputsScreen(
                         color = colors.textSecondary
                     )
                     CanvasKitOtpField(
-                        value = otpPin,
-                        onValueChange = { otpPin = it },
+                        state = otpPinState,
                         otpLength = 4,
                         isMasked = true,
                         isError = otpError

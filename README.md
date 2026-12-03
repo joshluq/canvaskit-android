@@ -225,6 +225,86 @@ CanvasKitButton(
 
 ---
 
+## 🔄 Migration Guide (State-Based Inputs & Sheets)
+
+To eliminate deprecated Jetpack Compose APIs and align with modern state-based text handling, CanvasKit input components and bottom sheets use the following updated contracts:
+
+### 1. `CanvasKitTextField` (`TextFieldState` & `OutputTransformation`)
+Replaced `value` / `onValueChange`, `visualTransformation`, and `keyboardActions` with `state: TextFieldState`, `inputTransformation`, `outputTransformation`, and `onKeyboardAction`:
+
+```kotlin
+// Before
+var text by remember { mutableStateOf("") }
+CanvasKitTextField(
+    value = text,
+    onValueChange = { text = it },
+    visualTransformation = PasswordVisualTransformation(),
+    keyboardActions = KeyboardActions(onDone = { submit() })
+)
+
+// After
+val textState = rememberTextFieldState()
+val maskTransformation = remember {
+    OutputTransformation {
+        for (i in 0 until length) {
+            replace(i, i + 1, "\u2022")
+        }
+    }
+}
+
+CanvasKitTextField(
+    state = textState,
+    outputTransformation = maskTransformation,
+    onKeyboardAction = { submit() }
+)
+```
+
+> **Tip for ViewModels:** Read the current text via `textState.text.toString()`, update it programmatically with `textState.setTextAndPlaceCursorAtEnd(newValue)`, or observe changes in a `LaunchedEffect` using `snapshotFlow { textState.text.toString() }`.
+
+### 2. `CanvasKitSearchField` (`TextFieldState`)
+Replaced `query` / `onQueryChange` with `state: TextFieldState`. The built-in clear button now calls `state.clearText()` automatically before invoking `onClear`:
+
+```kotlin
+val searchState = rememberTextFieldState()
+
+CanvasKitSearchField(
+    state = searchState,
+    placeholder = "Search transactions...",
+    onSearch = { query -> viewModel.search(query) },
+    onClear = { viewModel.clearResults() }
+)
+```
+
+### 3. `CanvasKitOtpField` (`TextFieldState`)
+Replaced `value` / `onValueChange` with `state: TextFieldState`. Digit-only filtering and `otpLength` truncation are enforced internally via `InputTransformation`:
+
+```kotlin
+val otpState = rememberTextFieldState()
+
+CanvasKitOtpField(
+    state = otpState,
+    otpLength = 6,
+    isMasked = true,
+    onComplete = { code -> viewModel.verifyOtp(code) }
+)
+```
+
+### 4. `CanvasKitBottomSheet` (`rememberBottomSheetState`)
+Material 3 deprecated `rememberModalBottomSheetState()`. Pass `rememberBottomSheetState(initialValue = SheetValue.Hidden)` when managing sheet state externally:
+
+```kotlin
+val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+
+CanvasKitBottomSheet(
+    sheetState = sheetState,
+    onDismissRequest = { showSheet = false }
+) {
+    // Sheet content
+}
+```
+
+---
+
 ## 🏗️ Building & Development
 
 Ensure you have your environment configured, then use the following Gradle tasks:

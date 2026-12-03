@@ -6,13 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,9 +18,9 @@ import es.joshluq.canvaskit.foundations.theme.CanvasKitTheme
 
 @Composable
 private fun OtpFieldPreviewContent() {
-    var otpCode1 by remember { mutableStateOf("123") }
-    var otpCode2 by remember { mutableStateOf("9876") }
-    var otpCode3 by remember { mutableStateOf("45") }
+    val otpCode1State = rememberTextFieldState(initialText = "123")
+    val otpCode2State = rememberTextFieldState(initialText = "9876")
+    val otpCode3State = rememberTextFieldState(initialText = "45")
 
     CanvasKitTheme {
         Column(
@@ -39,8 +36,7 @@ private fun OtpFieldPreviewContent() {
                 color = CanvasKitTheme.colors.textSecondary
             )
             CanvasKitOtpField(
-                value = otpCode1,
-                onValueChange = { otpCode1 = it },
+                state = otpCode1State,
                 otpLength = 6
             )
 
@@ -50,8 +46,7 @@ private fun OtpFieldPreviewContent() {
                 color = CanvasKitTheme.colors.textSecondary
             )
             CanvasKitOtpField(
-                value = otpCode2,
-                onValueChange = { otpCode2 = it },
+                state = otpCode2State,
                 otpLength = 4,
                 isMasked = true
             )
@@ -62,8 +57,7 @@ private fun OtpFieldPreviewContent() {
                 color = CanvasKitTheme.colors.textSecondary
             )
             CanvasKitOtpField(
-                value = otpCode3,
-                onValueChange = { otpCode3 = it },
+                state = otpCode3State,
                 otpLength = 4,
                 isError = true
             )
