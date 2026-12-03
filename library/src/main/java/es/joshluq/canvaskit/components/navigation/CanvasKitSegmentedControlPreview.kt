@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -25,7 +25,7 @@ import es.joshluq.canvaskit.foundations.theme.CanvasKitTheme
 
 private val sampleSegments = listOf(
     CanvasKitSegmentItem(id = "day", label = "Daily", icon = Icons.Default.DateRange),
-    CanvasKitSegmentItem(id = "week", label = "Weekly", icon = Icons.Default.List),
+    CanvasKitSegmentItem(id = "week", label = "Weekly", icon = Icons.AutoMirrored.Filled.List),
     CanvasKitSegmentItem(id = "month", label = "Monthly", icon = Icons.Default.Person)
 )
 

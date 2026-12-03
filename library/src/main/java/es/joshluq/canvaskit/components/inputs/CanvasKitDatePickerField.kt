@@ -3,12 +3,15 @@ package es.joshluq.canvaskit.components.inputs
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,10 +71,16 @@ fun CanvasKitDatePickerField(
         } ?: ""
     }
 
+    val textFieldState = rememberTextFieldState(initialText = formattedDate)
+    LaunchedEffect(formattedDate) {
+        if (textFieldState.text.toString() != formattedDate) {
+            textFieldState.setTextAndPlaceCursorAtEnd(formattedDate)
+        }
+    }
+
     Box(modifier = modifier) {
         CanvasKitTextField(
-            value = formattedDate,
-            onValueChange = {},
+            state = textFieldState,
             label = label,
             placeholder = placeholder,
             readOnly = true,

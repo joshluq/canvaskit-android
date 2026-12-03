@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -21,11 +22,13 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -61,7 +64,19 @@ fun HapticsScreen(
     var switchState by remember { mutableStateOf(true) }
     var checkboxState by remember { mutableStateOf(true) }
     var segmentIndex by remember { mutableIntStateOf(0) }
-    var otpValue by remember { mutableStateOf("12") }
+    val otpState = rememberTextFieldState(initialText = "12")
+
+    LaunchedEffect(otpState) {
+        var previous = otpState.text.toString()
+        snapshotFlow { otpState.text.toString() }.collect { current ->
+            if (current != previous) {
+                previous = current
+                if (current.length < 4) {
+                    lastTriggered = "OTP: entered digit (length ${current.length}/4)"
+                }
+            }
+        }
+    }
 
     val segments = remember {
         listOf(
@@ -284,11 +299,7 @@ fun HapticsScreen(
                         color = colors.textSecondary
                     )
                     CanvasKitOtpField(
-                        value = otpValue,
-                        onValueChange = {
-                            otpValue = it
-                            lastTriggered = "OTP: entered digit (length ${it.length}/4)"
-                        },
+                        state = otpState,
                         otpLength = 4,
                         onComplete = {
                             lastTriggered = "OTP: completed! (haptics.success())"

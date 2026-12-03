@@ -19,8 +19,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -55,8 +59,7 @@ import es.joshluq.canvaskit.foundations.theme.CanvasKitTheme
  * - **Touch Target Guarantee:** Guarantees minimum 48dp height without text clipping at 2.0x font scaling.
  * - **A11y Compliant:** Supports [ImeAction.Search], hardware navigation, and screen reader announcements.
  *
- * @param query Current search query text.
- * @param onQueryChange Callback invoked when query text changes.
+ * @param state [TextFieldState] holding the search query text and selection state.
  * @param modifier Root layout modifier.
  * @param placeholder Hint text displayed when input is empty. Defaults to "Search...".
  * @param isLoading When true, displays a progress spinner inside the trailing slot.
@@ -66,8 +69,7 @@ import es.joshluq.canvaskit.foundations.theme.CanvasKitTheme
  */
 @Composable
 fun CanvasKitSearchField(
-    query: String,
-    onQueryChange: (String) -> Unit,
+    state: TextFieldState,
     modifier: Modifier = Modifier,
     placeholder: String = "Search...",
     isLoading: Boolean = false,
@@ -95,20 +97,19 @@ fun CanvasKitSearchField(
     )
 
     BasicTextField(
-        value = query,
-        onValueChange = onQueryChange,
+        state = state,
         enabled = enabled,
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = typography.bodyLarge.copy(color = colors.textPrimary),
         cursorBrush = SolidColor(colors.brandAccent),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { onSearch?.invoke(query) }),
+        onKeyboardAction = KeyboardActionHandler { onSearch?.invoke(state.text.toString()) },
         interactionSource = interactionSource,
         modifier = modifier
             .fillMaxWidth()
             .onFocusChanged { isFocused = it.isFocused }
             .graphicsLayer { alpha = contentAlpha },
-        decorationBox = { innerTextField ->
+        decorator = TextFieldDecorator { innerTextField ->
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -144,7 +145,7 @@ fun CanvasKitSearchField(
                             .padding(horizontal = spacing.xs),
                         contentAlignment = Alignment.CenterStart
                     ) {
-                        if (query.isEmpty()) {
+                        if (state.text.isEmpty()) {
                             Text(
                                 text = placeholder,
                                 style = typography.bodyLarge,
@@ -170,13 +171,13 @@ fun CanvasKitSearchField(
                         )
 
                         AnimatedVisibility(
-                            visible = query.isNotEmpty(),
+                            visible = state.text.isNotEmpty(),
                             enter = fadeIn() + scaleIn(springSpec),
                             exit = fadeOut() + scaleOut()
                         ) {
                             CanvasKitIconButton(
                                 onClick = {
-                                    onQueryChange("")
+                                    state.clearText()
                                     onClear?.invoke()
                                 },
                                 contentDescription = "Clear search",
