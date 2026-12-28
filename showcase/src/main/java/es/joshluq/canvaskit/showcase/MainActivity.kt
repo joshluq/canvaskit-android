@@ -20,6 +20,7 @@ import es.joshluq.canvaskit.showcase.ui.screens.CardsScreen
 import es.joshluq.canvaskit.showcase.ui.screens.DialogsScreen
 import es.joshluq.canvaskit.showcase.ui.screens.HomeScreen
 import es.joshluq.canvaskit.showcase.ui.screens.PopupsScreen
+import es.joshluq.canvaskit.showcase.ui.screens.TooltipsCoachmarksScreen
 import es.joshluq.canvaskit.showcase.ui.screens.TextFieldsScreen
 import es.joshluq.canvaskit.showcase.ui.screens.BottomBarScreen
 import es.joshluq.canvaskit.showcase.ui.screens.TopBarScreen
@@ -58,6 +59,9 @@ object DialogsRoute : NavKey
 
 @Serializable
 object PopupsRoute : NavKey
+
+@Serializable
+object TooltipsCoachmarksRoute : NavKey
 
 @Serializable
 object CardsRoute : NavKey
@@ -158,6 +162,7 @@ fun ShowcaseAppNavigation(
                     onNavigateToTextFields = { backStack.add(TextFieldsRoute) },
                     onNavigateToDialogs = { backStack.add(DialogsRoute) },
                     onNavigateToPopups = { backStack.add(PopupsRoute) },
+                    onNavigateToTooltipsCoachmarks = { backStack.add(TooltipsCoachmarksRoute) },
                     onNavigateToCards = { backStack.add(CardsRoute) },
                     selectedPalette = currentPalette,
                     onPaletteSelected = onPaletteSelected,
@@ -194,6 +199,9 @@ fun ShowcaseAppNavigation(
             }
             entry<PopupsRoute> {
                 PopupsScreen(onBack = { backStack.removeLastOrNull() })
+            }
+            entry<TooltipsCoachmarksRoute> {
+                TooltipsCoachmarksScreen(onBack = { backStack.removeLastOrNull() })
             }
             entry<CardsRoute> {
                 CardsScreen(onBack = { backStack.removeLastOrNull() })
