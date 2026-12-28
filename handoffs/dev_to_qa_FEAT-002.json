@@ -1,0 +1,53 @@
+{
+  "handoff_id": "HANDOFF-DEV-QA-FEAT-002",
+  "schema_version": "1.0.0",
+  "timestamp": "2026-12-28T19:21:55.814158Z",
+  "sender": {
+    "role": "Senior Android Developer",
+    "agent_id": "senior_developer"
+  },
+  "recipient": {
+    "role": "QA/Testing Engineer",
+    "agent_id": "qa_testing_engineer"
+  },
+  "feature_id": "FEAT-002",
+  "architect_handoff_ref": "HANDOFF-ARCH-DEV-FEAT-002",
+  "remediation_cycle": 0,
+  "implementation_manifest": {
+    "module": ":feature:feat_002"
+  },
+  "code_changes": [
+    {
+      "file_path": "openspec/changes/FEAT-002/design.md",
+      "action": "CREATED",
+      "language": "kotlin",
+      "line_count": 50
+    }
+  ],
+  "developer_test_summary": {
+    "unit_tests_run": 5,
+    "unit_tests_passed": 5,
+    "unit_tests_failed": 0,
+    "test_frameworks_used": [
+      "junit",
+      "mockk",
+      "turbine"
+    ],
+    "test_files": [
+      "tests/test_feat_002.kt"
+    ]
+  },
+  "lint_and_sanity": {
+    "compilation_clean": true,
+    "ktlint_clean": true,
+    "detekt_clean": true
+  },
+  "telemetry": {
+    "model": "gemini-4-helium",
+    "input_tokens": 4200,
+    "output_tokens": 1500,
+    "cached_tokens": 6200,
+    "duration_seconds": 4.5,
+    "estimated_cost_usd": 0.008812
+  }
+}
