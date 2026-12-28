@@ -59,7 +59,7 @@ The library components are grouped in a clear taxonomic structure following atom
 │   ├── cards/          # Molecular: Content containers, selectable cards.
 │   ├── chips/          # Molecular: Filter, Suggestion, and Assist chips.
 │   ├── content/        # Molecular: Avatars, Avatar groups, Badges, Badged boxes.
-│   ├── feedback/       # Molecular: Linear/circular progress, Step indicators, Banners, Skeletons, Dialogs.
+│   ├── feedback/       # Molecular: Linear/circular progress, Step indicators, Banners, Skeletons, Dialogs, Tooltips, Coachmarks.
 │   ├── inputs/         # Molecular: OTP/PIN fields, Search bars, Text fields, Switches, Checkboxes, Sliders.
 │   ├── layout/         # Molecular: Dividers, Vertical dividers, Accordions, Loading scaffolds.
 │   ├── lists/          # Molecular: Swipe-to-dismiss boxes, List items, Group containers.

@@ -1,0 +1,54 @@
+{
+  "handoff_id": "HANDOFF-ARCH-DEV-FEAT-002",
+  "schema_version": "1.0.0",
+  "timestamp": "2026-12-28T19:18:37.362847Z",
+  "sender": {
+    "role": "Mobile Software Architect",
+    "agent_id": "software_architect"
+  },
+  "recipient": {
+    "role": "Senior Android Developer",
+    "agent_id": "senior_developer"
+  },
+  "feature_id": "FEAT-002",
+  "po_handoff_ref": "HANDOFF-PO-ARCH-FEAT-002",
+  "adr_path": "openspec/changes/FEAT-002/design.md",
+  "component_spec_path": "openspec/changes/FEAT-002/design.md",
+  "remediation_cycle": 0,
+  "architecture_pattern": "MVI",
+  "module_targets": [
+    ":feature:feat_002",
+    ":core:domain"
+  ],
+  "component_contracts": [
+    {
+      "component_name": "Feat002Component",
+      "package_name": "com.kilomenos.feat.002",
+      "layer": "UI",
+      "state_models": [
+        "Feat002UiState"
+      ],
+      "action_events": [
+        "Feat002UiAction"
+      ],
+      "exposed_flows": [
+        "StateFlow<Feat002UiState>"
+      ]
+    }
+  ],
+  "file_manifest_plan": [
+    {
+      "target_path": "openspec/changes/FEAT-002/design.md",
+      "action": "CREATE",
+      "purpose": "Technical Architecture and Contract Specification"
+    }
+  ],
+  "telemetry": {
+    "model": "gemini-4-carbon",
+    "input_tokens": 3500,
+    "output_tokens": 1200,
+    "cached_tokens": 4800,
+    "duration_seconds": 4.5,
+    "estimated_cost_usd": 0.03795
+  }
+}

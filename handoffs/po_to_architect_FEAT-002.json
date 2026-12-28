@@ -1,0 +1,55 @@
+{
+  "handoff_id": "HANDOFF-PO-ARCH-FEAT-002",
+  "schema_version": "1.0.0",
+  "timestamp": "2026-12-28T19:18:37.320818Z",
+  "sender": {
+    "role": "Product Owner",
+    "agent_id": "product_owner"
+  },
+  "recipient": {
+    "role": "Mobile Software Architect",
+    "agent_id": "software_architect"
+  },
+  "feature_id": "FEAT-002",
+  "feature_title": "CanvasKitTooltip & CanvasKitCoachmark Contextual Feedback",
+  "prd_path": "openspec/changes/FEAT-002/proposal.md",
+  "user_stories": [
+    {
+      "story_id": "US-01",
+      "role": "authenticated user",
+      "want": "to use CanvasKitTooltip & CanvasKitCoachmark Contextual Feedback",
+      "so_that": "my operational workflows are efficient and verified"
+    }
+  ],
+  "functional_requirements": [
+    {
+      "fr_id": "FR-01",
+      "title": "Core CanvasKitTooltip & CanvasKitCoachmark Contextual Feedback Operation",
+      "statement": "The system shall execute and validate CanvasKitTooltip & CanvasKitCoachmark Contextual Feedback according to specifications."
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "ac_id": "AC-01",
+      "scenario": "Execution of CanvasKitTooltip & CanvasKitCoachmark Contextual Feedback",
+      "given": "an authenticated session with valid parameters",
+      "when": "the operation is triggered",
+      "then": "the system transitions to the verified state without errors"
+    }
+  ],
+  "non_functional_requirements": {
+    "min_sdk": 24,
+    "target_sdk": 35,
+    "offline_supported": true,
+    "accessibility_required": true,
+    "performance_budget_ms": 16
+  },
+  "telemetry": {
+    "model": "gemini-4-neon",
+    "input_tokens": 1800,
+    "output_tokens": 600,
+    "cached_tokens": 3200,
+    "duration_seconds": 4.5,
+    "estimated_cost_usd": 0.0201
+  }
+}
