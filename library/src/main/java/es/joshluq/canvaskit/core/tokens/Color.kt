@@ -46,6 +46,9 @@ data class CanvasKitColors(
     val warning: Color,
     val warningContainer: Color,
     val onBrandAccent: Color,
+    val backgroundInverse: Color,
+    val textInverse: Color,
+    val scrim: Color,
     val isDark: Boolean,
 )
 
@@ -68,6 +71,9 @@ fun lightCanvasKitColors(
     warning: Color = Amber500,
     warningContainer: Color = AmberBg,
     onBrandAccent: Color = White,
+    backgroundInverse: Color = Slate900,
+    textInverse: Color = White,
+    scrim: Color = Color(0x85000000),
 ): CanvasKitColors =
     CanvasKitColors(
         backgroundPrimary = backgroundPrimary,
@@ -85,6 +91,9 @@ fun lightCanvasKitColors(
         warning = warning,
         warningContainer = warningContainer,
         onBrandAccent = onBrandAccent,
+        backgroundInverse = backgroundInverse,
+        textInverse = textInverse,
+        scrim = scrim,
         isDark = false,
     )
 
@@ -107,6 +116,9 @@ fun darkCanvasKitColors(
     warning: Color = AmberDark,
     warningContainer: Color = AmberDarkBg,
     onBrandAccent: Color = White,
+    backgroundInverse: Color = Gray100,
+    textInverse: Color = Slate950,
+    scrim: Color = Color(0xA6000000),
 ): CanvasKitColors =
     CanvasKitColors(
         backgroundPrimary = backgroundPrimary,
@@ -124,6 +136,9 @@ fun darkCanvasKitColors(
         warning = warning,
         warningContainer = warningContainer,
         onBrandAccent = onBrandAccent,
+        backgroundInverse = backgroundInverse,
+        textInverse = textInverse,
+        scrim = scrim,
         isDark = true,
     )
 

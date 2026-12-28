@@ -25,7 +25,7 @@ CanvasKit is organized under atomic modular design principles to guarantee separ
 │   ├── cards/          # Content containers, selectable cards
 │   ├── chips/          # Action, Filter, Input chips
 │   ├── content/        # Avatars, Avatar groups, Notification badges, Badged boxes
-│   ├── feedback/       # Linear & circular progress, Step indicators, Banners, Dialogs, Spinners, Skeletons
+│   ├── feedback/       # Linear & circular progress, Step indicators, Banners, Dialogs, Spinners, Skeletons, Tooltips, Coachmarks
 │   ├── inputs/         # OTP/PIN inputs, Search bars, Text fields, Switches, Checkboxes, Sliders, Radio buttons
 │   ├── layout/         # Hairline dividers, Inset dividers, Accordions, Loading scaffolds
 │   ├── lists/          # Swipe-to-dismiss action rows, Molecular list items
@@ -82,7 +82,7 @@ Replaces generic circular Android ripples with tactile, artisanal micro-interact
 | Package | Components | Highlights |
 |---|---|---|
 | **`navigation`** | `CanvasKitSegmentedControl`<br>`CanvasKitPagerIndicator`<br>`CanvasKitTabRow` & `CanvasKitTab`<br>`CanvasKitTopBar`<br>`CanvasKitBottomBar` | Elastic sliding pill indicator, Worm & Dots page transitions, Underline & Pill tab indicators. |
-| **`feedback`** | `CanvasKitStatusDot`<br>`CanvasKitLinearProgressBar`<br>`CanvasKitCircularProgressBar`<br>`CanvasKitStepIndicator`<br>`CanvasKitBanner`<br>`CanvasKitDialog`<br>`CanvasKitSkeleton` | Tactical radar LED status indicators with live pulse waves, spring-backed determinate & continuous sweep indeterminate modes, Horizontal wizard & Vertical timeline steppers. |
+| **`feedback`** | `CanvasKitStatusDot`<br>`CanvasKitLinearProgressBar`<br>`CanvasKitCircularProgressBar`<br>`CanvasKitStepIndicator`<br>`CanvasKitBanner`<br>`CanvasKitDialog`<br>`CanvasKitSkeleton`<br>`CanvasKitTooltipBox`<br>`CanvasKitTooltip`<br>`CanvasKitCoachmark`<br>`CanvasKitCoachmarkSpotlight` | Tactical radar LED status indicators with live pulse waves, spring-backed determinate & continuous sweep indeterminate modes, Horizontal wizard & Vertical timeline steppers, collision-aware tooltips & spotlight coachmarks. |
 | **`inputs`** | `CanvasKitOtpField`<br>`CanvasKitSearchField`<br>`CanvasKitSwitch`<br>`CanvasKitCheckbox`<br>`CanvasKitRadioButton`<br>`CanvasKitSlider`<br>`TextField` | Single-field consolidated OTP (SMS auto-fill compatible, masked PIN support), tactile haptic switch toggle, pill search bar with animated clear & loading states. |
 | **`content`** | `CanvasKitBadge`<br>`CanvasKitBadgedBox`<br>`CanvasKitAvatar`<br>`CanvasKitAvatarGroup` | Spring pop-in notification dots and 99+ counters, user initials extraction fallback, presence indicators with cutout rings, overlapping avatar stacks. |
 | **`lists`** | `CanvasKitSwipeToDismissBox`<br>`CanvasKitListItem` | Spring rebound dismiss gestures, bidirectional archive/delete reveal, custom TalkBack accessibility actions. |
@@ -223,6 +223,52 @@ CanvasKitButton(
 )
 ```
 
+### 6. Contextual Tooltips & Guided Coachmarks
+```kotlin
+import es.joshluq.canvaskit.components.feedback.CanvasKitCoachmark
+import es.joshluq.canvaskit.components.feedback.CanvasKitCoachmarkSpotlight
+import es.joshluq.canvaskit.components.feedback.CanvasKitTooltip
+import es.joshluq.canvaskit.components.feedback.CanvasKitTooltipBox
+import es.joshluq.canvaskit.components.feedback.CanvasKitTooltipPosition
+
+// Atomic tooltip (Long Press, Hover, and Keyboard Focus)
+CanvasKitTooltipBox(
+    position = CanvasKitTooltipPosition.Auto,
+    tooltip = {
+        CanvasKitTooltip(text = "Share receipt as PDF")
+    }
+) {
+    CanvasKitIconButton(onClick = onShare, contentDescription = "Share") { ... }
+}
+
+// Guided onboarding coachmark with optional spotlight
+var targetBounds by remember { mutableStateOf<Rect?>(null) }
+
+CanvasKitTooltipBox(
+    position = CanvasKitTooltipPosition.Bottom,
+    isVisible = showCoachmark,
+    onDismissRequest = { showCoachmark = false },
+    onAnchorBoundsChanged = { targetBounds = it },
+    tooltip = {
+        CanvasKitCoachmark(
+            title = "Scheduled Transfers",
+            description = "Automate recurring payments every week or month.",
+            stepIndicator = "1 of 3",
+            primaryAction = { Text("Next") },
+            onDismiss = { showCoachmark = false }
+        )
+    }
+) {
+    CanvasKitButton(onClick = onOpenTransfers) { Text("Transfers") }
+}
+
+CanvasKitCoachmarkSpotlight(
+    visible = showCoachmark,
+    targetBounds = targetBounds,
+    onDismiss = { showCoachmark = false }
+)
+```
+
 ---
 
 ## 🔄 Migration Guide (State-Based Inputs & Sheets)
@@ -313,6 +359,7 @@ Ensure you have your environment configured, then use the following Gradle tasks
 |---|---|
 | `./gradlew :canvaskit:assemble` | Compile and assemble the library release bundle |
 | `./gradlew :canvaskit:compileDebugKotlin` | Compile Kotlin sources for the library |
+| `./gradlew :canvaskit:testDebugUnitTest` | Run unit tests for the library |
 | `./gradlew :showcase:assembleDebug` | Build the showcase development application |
 | `./gradlew :showcase:compileDebugKotlin` | Verify showcase screens and navigation |
 
@@ -322,7 +369,7 @@ Ensure you have your environment configured, then use the following Gradle tasks
 
 The library coordinates are centrally managed in `gradle.properties` at the root of the project:
 
-* `catalogVersion` : Coordinate for the version catalog (e.g., `es.joshluq.kit:catalog:1.5.0`).
+* `catalogVersion` : Coordinate for the version catalog (e.g., `es.joshluq.kit:catalog:1.7.0`).
 * `libraryVersion` : Target version for the `:library` artifact (e.g., `1.0.0`).
 * `repositoryUrl` : GitHub packages repository URL for publishing/fetching dependencies.
 

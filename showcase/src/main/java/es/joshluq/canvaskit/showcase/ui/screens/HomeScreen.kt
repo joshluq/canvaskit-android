@@ -52,6 +52,7 @@ fun HomeScreen(
     onNavigateToTextFields: () -> Unit,
     onNavigateToDialogs: () -> Unit,
     onNavigateToPopups: () -> Unit,
+    onNavigateToTooltipsCoachmarks: () -> Unit,
     onNavigateToCards: () -> Unit,
     onNavigateToTopBar: () -> Unit,
     onNavigateToBottomBar: () -> Unit,
@@ -158,6 +159,11 @@ fun HomeScreen(
                     "Popups & Menus",
                     "Floating modules for contextual actions.",
                     onNavigateToPopups
+                ),
+                Triple(
+                    "Tooltips & Coachmarks",
+                    "Contextual bubbles and guided onboarding.",
+                    onNavigateToTooltipsCoachmarks
                 ),
                 Triple(
                     "Cards & Containers",
@@ -289,6 +295,7 @@ fun HomeScreen(
                             "Text Fields" -> Icons.Default.Edit
                             "Dialogs" -> Icons.Default.Warning
                             "Popups & Menus" -> Icons.Default.Menu
+                            "Tooltips & Coachmarks" -> Icons.Default.Info
                             "Cards & Containers" -> Icons.Default.Info
                             "Top App Bar" -> Icons.Default.Home
                             "Bottom Bar" -> Icons.AutoMirrored.Filled.List
